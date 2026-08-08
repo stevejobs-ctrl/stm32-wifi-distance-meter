@@ -1,4 +1,3 @@
-# STM32 Bare-Metal Range Detector with Wi-Fi
 ### Hardware Wiring Diagram
 
 ```mermaid
@@ -61,15 +60,13 @@ graph TD
 ```mermaid
 %%{init: {'theme':'base', 'themeVariables': { 'primaryColor': '#FDFDFA', 'edgeLabelBackground':'#f4f4f4', 'tertiaryColor': '#fff'}}}%%
 graph TD
-    %% Define Node Styles (Professional, light-colored boxes)
+    %% Define Node Styles
     classDef initial fill:#E6F3FF,stroke:#005691,stroke-width:2px,rx:15,ry:15,color:#000;
     classDef process fill:#E6FFE6,stroke:#006B3C,stroke-width:1.5px,color:#000;
     classDef large_process fill:#FFFFE0,stroke:#FF8C00,stroke-width:1.5px,color:#000;
-    classDef sub_details fill:#F8F8F8,stroke:#CCCCCC,stroke-dasharray: 5 5,color:#444;
 
-    %% Define Flow and Content
-    Start(Start)
-    Start --> Init
+    StartNode(Start)
+    StartNode --> Init
 
     subgraph "Initialization Sequence"
         Init[Peripheral Initialization<br/><i>(GPIO, I2C, UART, TIMER, DMA)</i>]
@@ -83,17 +80,18 @@ graph TD
 
     subgraph Loop ["Infinite Main Loop"]
         Loop_Entry[Trigger Pulse]
-        Loop_Entry --> Read
-        Read[Read distance]
-        Read --> SendOLED
+        Loop_Entry --> ReadNode
+        ReadNode[Read distance]
+        ReadNode --> SendOLED
         SendOLED[Send to I2C [OLED]]
         SendOLED --> SendESP
         SendESP[UART [ESP]]
-        SendESP -.-> Loop_Entry %% Feedback loop back to start of sequence
+        SendESP -.-> Loop_Entry
     end
 
     %% Apply Styles
-    class Start initial;
-    class Init,OLED_Init,ESP_Init,Loop_Entry,Read,SendOLED,SendESP process;
+    class StartNode initial;
+    class Init,OLED_Init,ESP_Init,Loop_Entry,ReadNode,SendOLED,SendESP process;
     class Loop large_process;
 ```
+
