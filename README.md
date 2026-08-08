@@ -1,3 +1,7 @@
+# STM32 Bare-Metal Range Detector with Wi-Fi
+
+This project features a bare-metal implementation tracking distances and piping data over local Wi-Fi nodes.
+
 ### Hardware Wiring Diagram
 
 ```mermaid
@@ -58,40 +62,22 @@ graph TD
 ### Firmware Execution Flowchart
 
 ```mermaid
-%%{init: {'theme':'base', 'themeVariables': { 'primaryColor': '#FDFDFA', 'edgeLabelBackground':'#f4f4f4', 'tertiaryColor': '#fff'}}}%%
 graph TD
-    %% Define Node Styles
-    classDef initial fill:#E6F3FF,stroke:#005691,stroke-width:2px,rx:15,ry:15,color:#000;
-    classDef process fill:#E6FFE6,stroke:#006B3C,stroke-width:1.5px,color:#000;
-    classDef large_process fill:#FFFFE0,stroke:#FF8C00,stroke-width:1.5px,color:#000;
+    StartNode(Start) --> Init
 
-    StartNode(Start)
-    StartNode --> Init
-
-    subgraph "Initialization Sequence"
-        Init[Peripheral Initialization<br/><i>(GPIO, I2C, UART, TIMER, DMA)</i>]
-        Init --> OLED_Init
-        OLED_Init["OLED Initialization<br/>& Fixed Texts"]
-        OLED_Init --> ESP_Init
-        ESP_Init["ESP01 Initialization and Configuration<br/>ie: AT commands<br/>(Set SSID/Pass & Dual Mode)"]
+    subgraph Initialization ["Initialization Sequence"]
+        Init[Peripheral Initialization]
+        Init --> OLED_Init["OLED Initialization"]
+        OLED_Init --> ESP_Init["ESP01 AT Configuration"]
     end
 
     ESP_Init --> Loop_Entry
 
-    subgraph Loop ["Infinite Main Loop"]
+    subgraph Loop ["Main Program Loop"]
         Loop_Entry[Trigger Pulse]
-        Loop_Entry --> ReadNode
-        ReadNode[Read distance]
-        ReadNode --> SendOLED
-        SendOLED[Send to I2C [OLED]]
-        SendOLED --> SendESP
-        SendESP[UART [ESP]]
+        Loop_Entry --> ReadNode[Read Sensor Distance]
+        ReadNode --> SendOLED[Update OLED Display]
+        SendOLED --> SendESP[Transmit Data via ESP-01]
         SendESP -.-> Loop_Entry
     end
-
-    %% Apply Styles
-    class StartNode initial;
-    class Init,OLED_Init,ESP_Init,Loop_Entry,ReadNode,SendOLED,SendESP process;
-    class Loop large_process;
 ```
-
