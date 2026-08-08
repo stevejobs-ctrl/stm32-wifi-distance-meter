@@ -1,0 +1,3 @@
+/home/armomollo/BAREMETAL/CMSIS/cmsis-core/CMSIS/Core/Include/core_cm3.h:1612:22:__NVIC_EnableIRQ	16	static,ignoring_inline_asm
+../Src/timerinit.c:24:6:timerinit	8	static
+../Src/timerinit.c:115:6:TIM2_IRQHandler	4	static
