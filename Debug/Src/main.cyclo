@@ -1,5 +1,0 @@
-../Src/main.c:28:5:main	2
-../Src/main.c:84:6:PC13_LED_Init	1
-../Src/main.c:92:6:PC13_LED_On	1
-../Src/main.c:97:6:ok_check	6
-../Src/main.c:131:6:ESP_Send_Distance	2

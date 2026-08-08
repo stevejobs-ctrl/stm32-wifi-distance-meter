@@ -1,5 +1,0 @@
-../Src/systeminit.c:6:9:SystemClock_Config	4
-../Src/systeminit.c:25:9:SysTick_Configuration	1
-../Src/systeminit.c:35:9:SysTick_Handler	1
-../Src/systeminit.c:40:13:get_ticks	1
-../Src/systeminit.c:44:9:delay	2

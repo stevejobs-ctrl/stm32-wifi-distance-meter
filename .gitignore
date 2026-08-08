@@ -1,0 +1,50 @@
+# Build output
+Debug/
+Release/
+build/
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.lst
+*.d
+*.su
+
+# STM32CubeIDE specific
+.metadata/
+Debug/
+Release/
+*.launch
+
+# STM32CubeMX generated (optional — many people track this)
+# Uncomment if you regenerate via CubeMX and don't want to track it
+# Core/
+# Drivers/
+
+# Keil/MDK-ARM
+*.uvguix.*
+*.uvoptx
+*.uvprojx.bak
+Objects/
+Listings/
+
+# PlatformIO (if used instead of CubeIDE)
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+

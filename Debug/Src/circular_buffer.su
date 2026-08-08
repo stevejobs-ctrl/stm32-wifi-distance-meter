@@ -1,2 +1,0 @@
-../Src/circular_buffer.c:11:6:buffer_write	16	static
-../Src/circular_buffer.c:28:6:buffer_read	16	static

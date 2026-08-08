@@ -1,7 +1,0 @@
-../Src/ssd1306.c:136:6:start_i2c	4
-../Src/ssd1306.c:156:6:end_i2c	2
-../Src/ssd1306.c:164:6:ssd1306_init	3
-../Src/ssd1306.c:204:6:ssd1306_set_cursor	4
-../Src/ssd1306.c:227:6:ssd1306_clear_screen	4
-../Src/ssd1306.c:250:6:ssd1306_print_char	8
-../Src/ssd1306.c:281:6:ssd1306_print_string	4

@@ -1,4 +1,0 @@
-/home/armomollo/BAREMETAL/CMSIS/cmsis-core/CMSIS/Core/Include/core_cm3.h:1612:22:__NVIC_EnableIRQ	16	static,ignoring_inline_asm
-../Src/uartinit.c:27:6:uartinit	8	static
-../Src/uartinit.c:69:6:USART1_IRQHandler	16	static
-../Src/uartinit.c:102:6:_putchar	16	static
