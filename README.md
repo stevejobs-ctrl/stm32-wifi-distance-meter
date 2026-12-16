@@ -1,96 +1,94 @@
 # STM32 Bare-Metal Wi-Fi Ultrasonic Range Meter
 
-A zero-HAL, register-level embedded C firmware implementation for the **STM32F103C8Tx (Blue Pill)**. It measures real-time object distances using an **HC-SR04** ultrasonic sensor, renders live telemetry on an **SSD1306** I2C OLED display, and streams data over local Wi-Fi via an **ESP-01** transceiver.
+Firmware for the **STM32F103C8Tx (Blue Pill)** that measures real-time object distance with an **HC-SR04** sensor, updates an **SSD1306** OLED screen, and streams readings over local Wi-Fi via an **ESP-01** module.
 
 ---
 
-## Hardware Prototype & Live Demo
+## Live Prototype
 
-![STM32 Ultrasonic Wi-Fi Distance Meter Prototype](IMG_20260808_092147.jpg)
+<p align="center">
+  <img src="IMG_20260808_092147.jpg" alt="STM32 Ultrasonic Wi-Fi Distance Meter Prototype" width="320">
+</p>
 
 *Live perfboard build showing the HC-SR04 sensor, SSD1306 OLED readout (`DISTANCE 17 CM / STATUS: OKAY`), ESP-01 Wi-Fi module, and synchronized TCP client telemetry (`[Server]: Dist: 17 cm`).*
 
 ---
 
-## System Architecture
+## Layered Architecture
 
-The firmware follows a strict layered architecture, decoupling high-level measurement logic from direct Cortex-M3 peripheral register manipulation.
+```text
++-------------------------------------------------------------------+
 
-```mermaid
-flowchart TD
-    subgraph APP ["1. Application Layer"]
-        A1["Trigger & Echo Acquisition"]
-        A2["Distance Calc & Safety Check"]
-        A3["Telemetry Dispatch & UI Sync"]
-    end
+|                      1. APPLICATION LAYER                         |
+|  [ Pulse Acquisition ]   [ Range & Status ]   [ UI & Telemetry ]  |
++------------+---------------------+--------------------+-----------+
 
-    subgraph DRV ["2. Bare-Metal Driver Layer"]
-        D1["HC-SR04 Driver (Pulse Timing)"]
-        D2["SSD1306 Driver (Framebuffer)"]
-        D3["ESP-01 Driver (AT Parser)"]
-    end
+             |                     |                    |
+             v                     v                    v
++-------------------------------------------------------------------+
 
-    subgraph MCU ["3. STM32F103 Peripheral Layer"]
-        M1["GPIO & Timer (PB0 / PA0)"]
-        M2["I2C1 Bus (PB6 / PB7)"]
-        M3["USART1 Serial (PA9 / PA10)"]
-    end
+|                    2. BARE-METAL DRIVER LAYER                     |
+|  [ HC-SR04 Driver ]      [ SSD1306 Driver ]   [ ESP-01 Parser ]   |
++------------+---------------------+--------------------+-----------+
 
-    subgraph EXT ["4. External Hardware Layer"]
-        E1["HC-SR04 Sensor (5V + Divider)"]
-        E2["0.96 in OLED Display (3.3V)"]
-        E3["ESP-01 Wi-Fi Module (3.3V)"]
-    end
+             |                     |                    |
+             v                     v                    v
++-------------------------------------------------------------------+
 
-    A1 --> D1
-    A2 --> D1
-    A3 --> D2
-    A3 --> D3
+|                    3. MCU PERIPHERAL REGISTERS                    |
+|  [ GPIO & Timer ]        [ I2C1 Interface ]   [ USART1 Serial ]   |
++------------+---------------------+--------------------+-----------+
 
-    D1 --> M1
-    D2 --> M2
-    D3 --> M3
+             |                     |                    |
+             v                     v                    v
++-------------------------------------------------------------------+
 
-    M1 <--> E1
-    M2 --> E2
-    M3 <--> E3
+|                      4. EXTERNAL HARDWARE                         |
+|  [ 5V Sensor + Divider ] [ 3.3V OLED Screen ] [ 3.3V Wi-Fi Chip ] |
++-------------------------------------------------------------------+
 ```
 
 ---
 
-## Hardware Pinout & Level Shifting
+## Hardware Wiring
 
-> **Voltage Warning:** The HC-SR04 `ECHO` pin outputs a **5V** TTL pulse. A resistive voltage divider (5kΩ series + 10kΩ to ground) steps this down to ≈ 3.3V before reaching `PA0` to protect the MCU.
+> **Level-Shifting Note:** The HC-SR04 `ECHO` pin outputs 5V TTL logic, so a 5kΩ + 10kΩ resistive voltage divider drops the signal to ≈ 3.3V before entering `PA0`.
 
-| Subsystem | Component Pin | STM32F103 Pin | Peripheral / Mode | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **HC-SR04** | `TRIG` | `PB0` | GPIO Output (Push-Pull) | 10μs trigger pulse |
-| **HC-SR04** | `ECHO` | `PA0` | Timer Input / GPIO In | Via 5kΩ / 10kΩ voltage divider |
-| **SSD1306** | `SCL` | `PB6` | `I2C1_SCL` (AF Open-Drain) | Display clock line |
-| **SSD1306** | `SDA` | `PB7` | `I2C1_SDA` (AF Open-Drain) | Display data line |
-| **ESP-01** | `RX` | `PA9` | `USART1_TX` (AF Push-Pull) | AT commands & payload out |
-| **ESP-01** | `TX` | `PA10` | `USART1_RX` (Floating/Pull-Up) | AT responses & status in |
-| **ESP-01** | `CH_EN`, `RST` | — | Tied to `3.3V` | Enables chip operation |
-| **ESP-01** | `GPIO0`, `GPIO2` | — | `3.3V` via 10kΩ pull-ups | Ensures normal flash boot mode |
+* **Ultrasonic Sensor:** `TRIG` on `PB0` (push-pull output); `ECHO` on `PA0` (input via voltage divider).
+* **OLED Display:** `SCL` on `PB6` (`I2C1_SCL`) and `SDA` on `PB7` (`I2C1_SDA`), both open-drain at 3.3V.
+* **Wi-Fi Module:** MCU `PA9` (`USART1_TX`) to module `RX`; `PA10` (`USART1_RX`) to module `TX`.
+* **Boot & Enable Lines:** Tie `CH_EN` and `RST` to 3.3V, and pull `GPIO0` and `GPIO2` up to 3.3V through 10kΩ resistors.
 
 ---
 
-## Execution Pipeline
+## Execution Flow
 
-```mermaid
-flowchart TD
-    BOOT([System Reset]) --> SYS["Clock Tree & Register Init"]
-    SYS --> OLED_INIT["SSD1306 OLED Display Init"]
-    OLED_INIT --> WIFI_INIT["ESP-01 AT Reset & Wi-Fi Join"]
+```text
+      ( System Reset )
+             |
+             v
+  [ Configure Clocks & GPIO ]
+             |
+             v
+  [ Initialize Screen & Wi-Fi ]
+             |
+             +----------------------------+
+             v                            |
+  [ Send 10us Trigger Pulse ]             |
 
-    subgraph LOOP ["Deterministic Main Loop"]
-        direction TB
-        TRIG["Assert PB0 High (10µs)"] --> WAIT_ECHO["Measure PA0 High Pulse Width"]
-        WAIT_ECHO --> CALC["Compute Distance & Safety Status"]
-        CALC --> DRAW["Write Framebuffer via I2C1"]
-        DRAW --> SEND["Send TCP Payload via USART1"]
-    end
+             |                            |
+             v                            |
+  [ Measure Echo Pulse Width ]            |
 
-    WIFI_INIT --> TRIG
-    SEND --> TRIG
+             |                            |
+             v                            |
+  [ Compute Distance & Status ]           |
+
+             |                            |
+             v                            |
+  [ Update OLED Framebuffer ]             |
+
+             |                            |
+             v                            |
+  [ Transmit Reading via UART ] ----------+
 ```
